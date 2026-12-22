@@ -18,6 +18,10 @@ tanto el producto como que entienda y pueda mantener cada parte sin IA.
 - Las reglas del juego van en funciones puras, sin red, DOM ni audio.
 - Costo objetivo: cero. Ningún servicio que pueda generar una factura.
 
+## Código
+- `npm test` corre los tests y `npm run tipos` revisa los tipos. Los dos corren en cada push.
+- `src/motor/`: reglas del Royale. `public/`: el juego local actual, todavía sin conectar al motor.
+
 ## Catálogo
 - `public/data.js` y `public/resolved.json` son generados: editar `tools/data.full.js` y seguir el README.
 - Al cambiar archivos de `public/`, subir `VERSION` en `public/sw.js`.
