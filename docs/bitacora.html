@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitácora de Musiquita</title>
+<meta name="claude:search" content="Bitácora del proyecto Musiquita, un juego web para adivinar canciones. Tiene cuatro solapas: auditoría del código, decisiones de arquitectura con alternativas, lecciones de programación con simuladores interactivos y registro de cambios. Fondo blanco con campos azul cobalto y rosa.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1440);--ink:light-dark(#10163f,#f1f2ff);--soft:light-dark(#ffd3df,#3a2352);--line:light-dark(#10163f33,#f1f2ff33);--hot:light-dark(#c4123f,#ff9db6);--blue:#2438c9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.hero{background:var(--blue);color:#fff}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;text-wrap:balance}h1{font-size:clamp(34px,5vw,52px);font-weight:850;font-stretch:118%}
+h2{font-size:clamp(25px,3.2vw,36px);font-weight:800;font-stretch:112%}h3{font-size:20px;font-weight:750}
+p,li{max-width:68ch}p{margin:0 0 1em}a{color:inherit}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.track{height:16px;background:#ffffff26}.track i{display:block;height:100%;background:#ffb3c7;transition:width .2s}
+label{display:block;font-weight:650;margin:14px 0 2px}input[type=range]{width:100%;height:44px;accent-color:#ff5f8a}
+nav{background:var(--ink);color:var(--bg)}nav div{display:flex;gap:4px;overflow-x:auto}
+nav .in{padding-inline:max(calc(5vw - 16px),0px)}nav a{flex:none;padding:14px 16px;text-decoration:none;font-weight:700}nav a[aria-current]{background:var(--soft);color:light-dark(#10163f,#fff)}
+:focus-visible{outline:3px solid #ff5f8a;outline-offset:2px}
+section[hidden]{display:none}.pink{background:var(--soft)}
+.list>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 32px;padding:20px 0;border-top:1px solid var(--line)}
+.list p:last-child{margin:0}.tag{font-weight:750;color:var(--hot);font-size:14.5px}
+code{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--blue);color:#fff;padding:16px;margin:0 0 1em}
+.out{font-weight:700;padding:14px 16px;background:var(--soft);margin-top:10px}
+@media(max-width:760px){.split,.list>div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="hero band"><div class="in split">
+<div><h1>Cien entran, queda uno</h1>
+<p>Musiquita pasa de ser una PWA para un solo celular a un juego online. El modo grande es un battle royale con dos vidas por persona.</p>
+<p>El gráfico calcula cuántos siguen vivos en cada ronda. Mové el control: si la gente acierta el 70%, hacen falta unas 20 canciones. A 20 segundos cada una, son unos 7 minutos.</p>
+<label for="p">Aciertan <span id="pv"></span> de cada 10 canciones</label><input id="p" type="range" min="4" max="8.5" step=".5" value="7"></div>
+<div id="surv" aria-live="off"></div></div></header>
+<nav aria-label="Solapas"><div class="in"><a href="#auditoria">Auditoría</a><a href="#decisiones">Decisiones</a><a href="#aprender">Aprender</a><a href="#cambios">Cambios</a></div></nav>
+<main>
+<section id="s-auditoria">
+<div class="band pink"><div class="in"><h2>Hay buena base de juego, pero hoy no se puede llevar a online tal cual</h2>
+<p>El catálogo está muy bien: 1.452 entradas en 30 géneros, todas con audio encontrado. Las reglas locales funcionan. Lo que falta es todo lo que hace falta cuando los jugadores no se conocen ni comparten pantalla.</p></div></div>
+<div class="band"><div class="in list" id="aud"></div></div></section>
+
+<section id="s-decisiones" hidden>
+<div class="band pink"><div class="in"><h2>Tres decisiones frenan el resto, y son tuyas</h2>
+<p>Cada una tiene mi recomendación y lo que se pierde al elegirla. Todavía no hay nada elegido.</p></div></div>
+<div class="band"><div class="in list" id="dec"></div></div>
+<div class="band pink"><div class="in"><h2>Camino propuesto</h2><div class="list" id="ver"></div></div></div></section>
+
+<section id="s-aprender" hidden>
+<div class="band pink"><div class="in"><h2>Cómo volver a programar sin dejar la IA</h2>
+<p>En cada versión hay una pieza chica y central que escribís vos. Yo dejo los tests fallando y la función vacía; vos la hacés pasar; después reviso tu código como en un pull request. Antes de mezclar cualquier cambio mío, me explicás qué hace. Si no te sale, el cambio todavía no está listo.</p></div></div>
+<div class="band"><div class="in">
+<h2>Latencia: no se elimina, se compensa</h2><div class="split" style="align-items:start"><div>
+<p>Un mensaje tarda en viajar y ningún servidor cambia eso. Si gana el primero que <em>llega</em>, gana el que tiene mejor internet.</p>
+<p>La solución es que todos carguen el audio antes, sincronicen el reloj con el servidor y arranquen en el mismo instante. Cada celular informa cuánto tardó la persona en reaccionar, y el servidor ordena por eso.</p>
+<p>¿Y si alguien miente? El servidor sabe cuándo llegó el mensaje y qué demora tiene normalmente esa conexión. Si lo que declara no cierra con esos dos datos, usa la hora de llegada.</p></div>
+<div><label for="a">Ana reacciona en <span id="av"></span> ms</label><input id="a" type="range" min="300" max="1500" step="10" value="620">
+<label for="al">El mensaje de Ana tarda <span id="alv"></span> ms</label><input id="al" type="range" min="10" max="400" step="10" value="240">
+<label for="b">Beto reacciona en <span id="bv"></span> ms</label><input id="b" type="range" min="300" max="1500" step="10" value="700">
+<label for="bl">El mensaje de Beto tarda <span id="blv"></span> ms</label><input id="bl" type="range" min="10" max="400" step="10" value="30">
+<div class="out" id="lat" aria-live="polite"></div></div></div></div></div>
+<div class="band pink"><div class="in"><h2>El servidor manda, el navegador solo muestra</h2>
+<p>Todo lo que llega al navegador lo puede leer y cambiar el jugador. Lo probé en tu app: con dos líneas en la consola aparece la respuesta, porque <code>resolved.json</code> asocia cada audio con su título.</p>
+<pre>const audio = document.querySelector('#au').src
+Object.values(await (await fetch('resolved.json')).json()).find(x =&gt; x.u === audio).n</pre>
+<p>La regla para online: el servidor elige la canción, manda las opciones sin decir cuál es la correcta, recibe el número elegido y calcula vidas y puntos. El título viaja recién cuando cerró la ronda.</p>
+<p>Límite honesto: nadie puede impedir que alguien ponga Shazam al lado. Los fragmentos cortos y el poco tiempo para responder lo hacen más difícil, no imposible.</p><p>Queda un detalle: la dirección del audio también delata la canción, porque el catálogo ya está publicado en GitHub. Para taparlo, el audio tendría que pasar por nuestro servidor con una dirección distinta en cada ronda. Es parte de la versión 2 y depende de la decisión sobre la música.</p></div></div>
+<div class="band"><div class="in"><h2>Tu juego ya es una máquina de estados</h2>
+<p>La variable <code>G.phase</code> de <code>public/app.js</code> pasa por <code>load</code>, <code>listen</code> u <code>options</code>, <code>answer</code>, <code>reveal</code> y <code>final</code>. Eso es una máquina de estados finitos: un conjunto de situaciones y las transiciones permitidas entre ellas.</p>
+<p>El problema es que las transiciones están mezcladas con el audio, el dibujo y los sonidos. Si las separás en una función pura (recibe un estado y un evento, devuelve el estado nuevo), la misma función corre en el servidor y se prueba sin abrir un navegador.</p>
+<h3>Para hacer sin IA, unos minutos con lápiz</h3>
+<ol><li>Buscá <code>G.phase =</code> en <code>public/app.js</code>. Son 7 líneas. Dibujá un círculo por fase y una flecha por cambio.</li>
+<li>Anotá en cada flecha qué la dispara: un toque, el tiempo o la red.</li>
+<li>Respondé: ¿qué pasa si dos personas tocan el buzzer a la vez? ¿Qué línea lo resuelve hoy? ¿Seguiría sirviendo con dos celulares distintos?</li></ol>
+<p>Mandame lo que te dio y lo revisamos.</p></div></div></section>
+
+<section id="s-cambios" hidden>
+<div class="band pink"><div class="in"><h2>Qué cambió, por qué y qué leer</h2><p>Una entrada por cambio relevante, no por commit.</p></div></div>
+<div class="band"><div class="in list" id="log"></div></div></section>
+</main>
+<footer class="hero band"><div class="in"><p style="margin:0">Auditoría del 22 de diciembre de 2026. Fuentes: <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">precios de Durable Objects</a>, <a href="https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/">archivos estáticos en Workers</a>, <a href="https://performance-partners.apple.com/search-api">términos de la API de Apple</a>, <a href="https://developers.deezer.com/termsofuse">términos de Deezer</a>.</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i);
+const fill=(id,rows)=>$(id).innerHTML=rows.map(([t,h,b])=>`<div><div>${t?`<span class="tag">${t}</span>`:''}<h3>${h}</h3></div><div>${b.map(x=>`<p>${x}</p>`).join('')}</div></div>`).join('');
+fill('aud',[
+['Bloquea','La música tiene un problema de permisos',['Apple permite usar los fragmentos solo para promocionar su tienda, junto a un botón de iTunes, y aclara que no son para entretenimiento. Un juego no encaja en ese texto. Deezer es todavía más estricto.','Entre amigos pasa desapercibido. Abierto a cualquiera, Apple puede pedir que lo saques. Ver la primera decisión.']],
+['Bloquea','La respuesta está al alcance de cualquiera',['El catálogo completo con títulos se descarga en cada navegador, y el repositorio es público. Lo comprobé en una partida: se obtiene el título sin escuchar nada.']],
+['Bloquea','No hay servidor',['Estado, puntaje y reloj viven en un solo dispositivo (<code>localStorage</code> y la variable <code>G</code>). El rival decide si acertaste, algo que solo funciona entre amigos.']],
+['Importante','En la compu es el celular estirado',['El único ajuste para pantallas grandes centra una columna de 640 px. No hay ningún atajo de teclado, y en una compu el buzzer tendría que ser una tecla.','Además, cada toque vuelve a dibujar la pantalla entera. Quien navega con teclado pierde el foco: lo probé con el control de rondas.']],
+['Importante','Se ve genérica',['Emojis en lugar de íconos, tarjetas blancas redondeadas todas iguales, un ícono en cuadradito junto a cada título y degradé azul en el juego. La pantalla inicial es un formulario de configuración: no muestra de qué se trata el juego.']],
+['Importante','No hay red de seguridad',['No hay tests, tipos, linter ni integración continua. Un archivo de 1.065 líneas junta reglas, audio, dibujo y sonidos. Por eso cuesta entenderlo y cambiarlo.']],
+['Menor','Una canción puede repetirse',['39 entradas están en dos géneros, como “De música ligera”. El control de repetidas incluye el género en la clave (<code>app.js:63</code>), así que las toma por canciones distintas.']],
+['Menor','El catálogo pesa más de lo necesario',['<code>resolved.json</code> son 668 KB (195 KB comprimido) que se bajan al abrir. Cuando el servidor elija las canciones, el navegador deja de necesitarlo.']]
+]);
+fill('dec',[
+['Decisión 1','De dónde sale la música',['<strong>Recomiendo seguir con Apple sabiendo el riesgo:</strong> sin publicidad ni cobro, con el botón de Apple Music y el crédito a la vista, y con el audio aislado detrás de una interfaz para poder reemplazarlo. No es cumplir los términos al pie de la letra: es aceptar que te pueden pedir que lo bajes.','<strong>Alternativa segura:</strong> música con licencia libre. Es legal, pero casi nadie conoce las canciones y el juego pierde la gracia.','<strong>Intermedia:</strong> partidas online solo con invitación y una demo pública con música libre. Menos exposición, más trabajo. No soy abogado; si el juego crece, esto merece una consulta.']],
+['Decisión 2','Dónde vive el servidor',['<strong>Recomiendo Cloudflare Workers con Durable Objects.</strong> Cada partida es un objeto con memoria propia que atiende a todos sus jugadores por WebSocket. Los archivos estáticos son gratis y sin límite.','El plan gratuito da 13.000 GB-segundo por día. Una partida de 10 minutos usa 75 como máximo, así que entran <strong>unas 173 partidas diarias, sean de 2 o de 100 personas</strong>. Es mi cálculo, falta medirlo con carga real.','Si se supera el límite, el juego falla hasta la medianoche UTC en lugar de cobrarte. A cambio, el código queda atado a Cloudflare. Por eso las reglas irían en un módulo aparte.','<strong>Alternativa:</strong> un servidor Node propio. Enseña más de infraestructura y es portable, pero hay que mantenerlo prendido y encontrar dónde alojarlo gratis.']],
+['Decisión 3','Qué modos hacemos',['<strong>Royale.</strong> Hasta 100 personas, dos vidas, fragmentos cada vez más cortos. Gana el último en pie; si caen todos juntos, el que más acertó y después el más rápido.','<strong>Living.</strong> La compu o la tele es el escenario y cada celular es un buzzer que entra con un código QR. Le da sentido a tener las dos versiones.','<strong>Subasta.</strong> “La saco en 3 segundos.” “Yo en 2.” El que apuesta menos escucha solo eso y se juega la ronda.','Recomiendo Royale primero, porque obliga a resolver bien lo difícil. Living y Subasta reutilizan esa base.']],
+['Idea para el portafolio','Fantasmas: que nunca esté vacío',['Un reclutador va a entrar solo, y un royale vacío no muestra nada. Propongo guardar las respuestas de partidas reales, sin nombres, y reproducirlas como rivales marcados como “fantasma”. Con una persona conectada ya hay partida.','Junto con la compensación de latencia, es lo que contaría en una entrevista.']],
+['Más adelante','Tecnología de la pantalla',['Recomiendo TypeScript en todo y React en la interfaz: es lo que más vas a encontrar en búsquedas laborales y permite compartir tipos con el servidor. Para escritorio, la misma web instalable, sin Electron: quien mira tu portafolio abre un enlace, no baja un programa.']]
+]);
+fill('ver',[
+['Versión 1','Reglas separadas',['TypeScript, tests e integración continua. El motor del juego en funciones puras. <strong>Escribís vos:</strong> la función que descuenta vidas y elimina jugadores.']],
+['Versión 2','Royale online',['Salas, reloj sincronizado, respuestas validadas en el servidor y prueba de carga con 100 clientes simulados. <strong>Escribís vos:</strong> la validación del tiempo declarado.']],
+['Versión 3','Identidad nueva',['Dirección visual propia, escritorio con teclado y celular rediseñado. <strong>Decidís vos:</strong> entre propuestas visuales, antes de tocar código.']],
+['Versión 4','Living, Subasta y fantasmas',['Más la ficha para el portafolio, con números medidos. <strong>Escribís vos:</strong> la regla de la subasta.']]
+]);
+fill('log',[
+['22 dic 2026','Auditoría y forma de trabajo',['<strong>Qué:</strong> esta bitácora y <code>CLAUDE.md</code>, con las reglas para trabajar en el proyecto. El juego no se modificó.','<strong>Por qué:</strong> las decisiones de arriba cambian casi todo el código; escribirlo antes sería volver a dejarte afuera.','<strong>Qué leer:</strong> <code>CLAUDE.md</code> entero, es corto. Después, las funciones <code>buzz</code>, <code>judge</code> y <code>choose</code> de <code>public/app.js</code>, desde la línea 558.']],
+['15 nov 2026','Primera versión',['PWA para un celular: buzzers, 1 vs 1 y turnos. Catálogo validado contra la API de iTunes. Hecha con IA y sin revisión del código.']]
+]);
+const surv=()=>{const p=$('p').value/10;$('pv').textContent=(p*10).toLocaleString('es-AR');let h='';const S=n=>Math.min(100,100*(p**n+n*(1-p)*p**(n-1)));
+for(const n of [1,3,5,8,11,14,17,20,25,30]){const s=S(n);h+=`<div class="row"><span>Ronda ${n}</span><div class="track"><i style="width:${s}%"></i></div><b>${s<1?'<1':Math.round(s)}</b></div>`}$('surv').innerHTML=h};
+$('p').oninput=surv;surv();
+const lat=()=>{const v={};for(const k of['a','al','b','bl']){v[k]=+$(k).value;$(k+'v').textContent=v[k]}
+const w=(x,y)=>x===y?'empate':x<y?'gana Ana':'gana Beto';const n=w(v.a+v.al,v.b+v.bl),c=w(v.a,v.b);
+$('lat').textContent=`Por orden de llegada: ${n} (${v.a+v.al} contra ${v.b+v.bl} ms). Por reacción: ${c}. `+(n===c?'Coinciden.':'La conexión cambió el resultado.')};
+for(const k of['a','al','b','bl'])$(k).oninput=lat;lat();
+const T=['auditoria','decisiones','aprender','cambios'];
+const show=()=>{const h=T.includes(location.hash.slice(1))?location.hash.slice(1):T[0];T.forEach(t=>$('s-'+t).hidden=t!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+addEventListener('hashchange',show);show();
+}</script></body></html>
